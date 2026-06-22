@@ -6,3 +6,19 @@ venv/
 config/bilibili.yaml
 CUserslenovoDesktop*.txt
 scripts/_push_notion.py
+# 调试时产生的临时输出文件
+fetch_err*.txt
+fetch_out*.txt
+fetch_stderr*.txt
+fetch_stdout*.txt
+transcript_err*.txt
+transcript_out*.txt
+transcript_stdout*.txt
+
+# IDE 配置
+.idea/
+
+# 运行时数据（状态、结果，按需保留）
+data/state.json
+transcript_stderr*.txt
+.claude/settings.local.json

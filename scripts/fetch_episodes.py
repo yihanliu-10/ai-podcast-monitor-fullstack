@@ -45,7 +45,7 @@ def load_bilibili_cookies() -> dict:
 def load_processed(state_path: Path) -> set:
     if not state_path.exists():
         return set()
-    with open(state_path, "r") as f:
+    with open(state_path, "r", encoding="utf-8") as f:
         data = json.load(f)
     return set(data.get("processed_ids", []))
 

@@ -17,13 +17,13 @@ def _ensure_data_dir():
 def load_state() -> dict:
     if not STATE_PATH.exists():
         return {"processed_ids": [], "episodes": {}, "last_check": None}
-    with open(STATE_PATH, "r") as f:
+    with open(STATE_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def save_state(state: dict):
     _ensure_data_dir()
-    with open(STATE_PATH, "w") as f:
+    with open(STATE_PATH, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2, ensure_ascii=False)
 
 

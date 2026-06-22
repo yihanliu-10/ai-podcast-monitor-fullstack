@@ -18,12 +18,12 @@ from resolve_channel import resolve
 def load_config():
     if not CONFIG_PATH.exists():
         return {"channels": []}
-    with open(CONFIG_PATH, "r") as f:
+    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
         return yaml.safe_load(f) or {"channels": []}
 
 
 def save_config(config):
-    with open(CONFIG_PATH, "w") as f:
+    with open(CONFIG_PATH, "w", encoding="utf-8") as f:
         yaml.dump(config, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
 
 
@@ -73,7 +73,7 @@ def cmd_sync(args):
         sys.exit(1)
 
     # Parse txt: ignore empty lines and comments
-    with open(txt_path, "r") as f:
+    with open(txt_path, "r", encoding="utf-8") as f:
         txt_entries = []
         for line in f:
             line = line.strip()

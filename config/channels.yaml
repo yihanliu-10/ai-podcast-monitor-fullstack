@@ -7,11 +7,6 @@ channels:
   channel_id: UCSI7h9hydQ40K5MJHnCrQvw
   category: ai-vc
   platform: youtube
-- name: Y Combinator
-  channel_id: UCxIJaCMEptJjxmmQgGFsnCg
-  handle: '@ycombinator'
-  category: general
-  platform: youtube
 - name: Lenny's Podcast
   channel_id: UC6t1O76G0jYXOAoYCm153dA
   handle: '@LennysPodcast'
@@ -30,7 +25,11 @@ channels:
   channel_id: '192090'
   category: general
   platform: bilibili
-- name: 顾爷
-  channel_id: '13680050'
+- name: Y Combinator
+  channel_id: UCxIJaCMEptJjxmmQgGFsnCg
   category: general
-  platform: bilibili
+  handle: '@ycombinator'
+- name: 顾爷
+  channel_id: UCq-WfCpIpoJNWmBzqKiuAIg
+  category: general
+  handle: '@%E9%A1%BE%E7%88%B7'
