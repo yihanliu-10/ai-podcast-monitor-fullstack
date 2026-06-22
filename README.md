@@ -1,88 +1,81 @@
-# AI Podcast Monitor
+# AI 播客监控 (AI Podcast Monitor)
 
-在 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 中用自然语言管理你的 AI/科技播客订阅。Claude 会自动发现新集、分析字幕内容、提炼关键洞察，并推送到 Notion。
+> 一条用 Claude Code 编排的自动化工作流，帮你从冗长的播客和长视频中快速提炼关键洞察。
 
+AI 时代金融与科技领域的认知迭代极快，优质创作者多以长视频和播客形式分享前沿洞察，但这类内容时长普遍较长、信息密度高、核心观点占比有限。上班族受时间所限难以逐期完整观看。本项目针对这一痛点，用 AI agent 自动监控订阅频道、提炼每期的核心内容，并沉淀为可复用的结构化笔记。
+
+## 工作流
+> 订阅频道 → 自动拉取新节目 + 去重 → 用户勾选 → AI 分析（概述/洞察/金句）→ 本地存档 → 网页展示
+
+整条流程由一个 Claude Code 的 SKILL agent 编排。用户在网页点击运行后，系统自动完成拉取、去重、分析与存档，仅在"分析哪几集"这一步保留人工选择，把算力花在用户真正想看的内容上。
+
+## 核心设计
+
+- **SKILL agent 编排**：核心流程由 Claude Code 读取 `SKILL.md` 自主执行，而非裸调 API，保留了渐进式披露与自主编排能力。
+- **两阶段拆分**：将 skill 拆为 `--list`（列出新集、输出结构化 JSON）和 `--analyze`（分析指定视频）两个可独立调用的阶段，中间靠 video_id 对齐，便于程序化集成。
+- **成本意识**：确定性的"拉取去重"用脚本完成，只在"内容分析"环节调用大模型，平衡成本与效果。
+- **状态去重**：用状态库记录已处理的节目，避免重复分析。
+- **多平台抓取**：YouTube 通过 RSS、B站通过签名 API 获取更新，自动处理字幕缺失等异常。
+
+## 技术栈
+
+| 层 | 技术 |
+|---|---|
+| Agent | Claude Code (SKILL.md)，通过 `claude -p` 驱动 |
+| 后端 | Python + Flask |
+| 前端 | React + Vite |
+| 数据源 | YouTube (RSS)、Bilibili (API) |
+| 存储 | 本地 JSON |
+
+## 项目结构
+.
+
+├── .claude/skills/podcast/SKILL.md   # SKILL agent 定义（核心）
+
+├── scripts/                          # 拉取、字幕、状态、频道管理脚本
+
+├── config/                           # 订阅频道配置
+
+├── data/results/                     # 分析结果存档
+
+├── server.py                         # Flask 后端，6 个 API 接口
+
+└── web/                              # React 前端
 ## 快速开始
 
-在 Claude Code 中打开此项目，用 skill 命令或自然语言开始：
+### 前置要求
 
-```
-/podcast           # 分析最近 7 天的新集
-/podcast --days 14 # 分析最近 14 天
-/channels          # 管理频道订阅
-```
+- 已安装并登录 [Claude Code](https://docs.claude.com/claude-code)
+- Python 3.10+，Node.js 18+
 
-## 使用方式
-
-所有操作通过在 Claude Code 中对话完成，以下是你可以表达的意图：
-
-### 查看最新播客
-
-> "帮我看看最近有什么新的播客"
->
-> "最近两周有哪些新集？"
-
-Claude 会检查所有订阅频道的更新，列出新集，你可以选择分析全部或部分。分析完成后结果会自动推送到 Notion 数据库。
-
-### 查看已订阅的频道
-
-> "我现在订阅了哪些频道？"
->
-> "列一下当前的频道"
-
-### 编辑频道列表
-
-最简单的方式：直接编辑 `config/channels.txt`，一行一个频道：
-
-```
-
-Lex Fridman Podcast
-No Priors
-```
-
-编辑后运行同步：
+### 后端
 
 ```bash
-python3 scripts/manage_channels.py sync
+pip install -r requirements.txt
+python server.py        # 运行在 http://127.0.0.1:5000
 ```
 
-脚本会自动解析新频道的 channel_id，并移除 txt 中已删除的频道。已有频道的分类等信息会保留不变。
+### 前端
 
-### 通过对话管理频道
+```bash
+cd web
+npm install
+npm run dev             # 运行在 http://localhost:5173
+```
 
-也可以用自然语言添加或删除：
+打开 `http://localhost:5173` 即可使用。
 
-> "帮我加一下 @lexfridman"
->
-> "订阅 No Priors 这个频道，分类是 ai-vc"
->
-> "把 Lex Fridman 从订阅列表里删掉"
+## API 接口
 
-支持频道名、@handle 或 YouTube URL，channel_id 会自动解析。
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/results` | 读取历史分析结果 |
+| GET | `/api/channels` | 列出订阅频道 |
+| POST | `/api/channels/add` | 添加频道（自动解析） |
+| POST | `/api/channels/remove` | 删除频道 |
+| POST | `/api/podcast/list` | 列出新集（agent 阶段一） |
+| POST | `/api/podcast/analyze` | 分析选中集（agent 阶段二） |
 
-可用分类：`ai-interviews` · `ml-deep-dive` · `ai-vc` · `ai-explainer` · `ai-engineering` · `ai-news` · `general`
+## 说明
 
-## 分析产出
-
-每集分析后会在 Notion 数据库 "AI Podcast Insights" 中创建一个页面，包含：
-
-- **概述** — 嘉宾、主题、核心论点（2-3 句）
-- **关键洞察** — 最有价值的 5 条洞察，附时间戳
-- **金句** — 最有冲击力的直接引用
-
-## 默认订阅频道
-
-| 频道 | 分类 |
-|------|------|
-| Lex Fridman Podcast | ai-interviews |
-| No Priors | ai-vc |
-| Y Combinator | general |
-| Lenny's Podcast | general |
-| Last Week in AI | ai-news |
-
-## 前置要求
-
-- Python 3.9+
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI
-- Notion MCP 集成（用于推送分析结果）
-- 无需 YouTube API Key
+本项目为个人作品。运行依赖本地 Claude Code 环境与账号，因此不提供公开体验链接；可通过源码与演示录屏了解完整运行过程。
